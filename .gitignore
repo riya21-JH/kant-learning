@@ -7,3 +7,26 @@ secrets/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Terraform local files
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Terraform local overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform CLI configuration
+.terraformrc
+terraform.rc
+
+# Never commit AWS credentials
+aws access key for cli.txt
+*access_key*
+*secret_key*
+.aws/

@@ -1,0 +1,60 @@
+
+name: Deploy Kant Learning
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - '.github/workflows/deploy.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to AWS
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      # Step 1: Get repository files
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      # Step 2: Authenticate with AWS using GitHub OIDC
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::233171358002:role/KantLearningGitHubActionsRole
+          aws-region: ap-south-1
+          role-session-name: KantLearningDeploy-${{ github.run_id }}
+          allowed-account-ids: 233171358002
+
+      # Step 3: Verify which AWS identity we assumed
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      # Step 4: Upload website files to S3
+      - name: Deploy website to S3
+        run: |
+          aws s3 sync . s3://kant-learning-static-2026-riyaa \
+            --exclude "*" \
+            --include "index.html" \
+            --include "css/*" \
+            --include "js/*"
+
+      # Step 5: Invalidate CloudFront cache
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id EV1E5X6HIVPVD \
+            --paths "/*"
